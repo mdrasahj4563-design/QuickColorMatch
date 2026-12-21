@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover" />
+  <title>রিওয়ার্ড ও মিনি হাব — Auto Ad & Redirect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', 'Segoe UI', sans-serif; }
+    body {
+      background: radial-gradient(circle at 10% 20%, rgba(8, 12, 25, 1) 0%, rgba(2, 5, 15, 1) 100%);
+      padding: 1rem;
+      color: #f5f7fe;
+      min-height: 100vh;
+    }
+    .main-content { max-width: 600px; margin: 0 auto; }
+    .slider-section, .thumbnails-grid {
+      margin-bottom: 1.8rem;
+      background: rgba(12, 18, 30, 0.65);
+      border-radius: 1.6rem;
+      padding: 1.1rem;
+      border: 1px solid rgba(255, 106, 61, 0.25);
+    }
+    .section-title, .grid-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.9rem;
+      padding-left: 0.7rem;
+      border-left: 5px solid #ff6a3d;
+      color: #ffd7be;
+    }
+    .auto-status-bar {
+      background: rgba(255, 106, 61, 0.14);
+      border: 1px solid rgba(255, 106, 61, 0.45);
+      border-radius: 1.2rem;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.2rem;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .carousel-container { overflow: hidden; border-radius: 1.2rem; }
+    .carousel-track { display: flex; transition: transform 0.4s ease; }
+    .carousel-slide { flex: 0 0 100%; }
+    .grid-container { display: flex; flex-direction: column; gap: 1rem; }
+    .card-box {
+      background: linear-gradient(145deg, #121a27, #0b101e);
+      border: 1px solid rgba(255, 106, 61, 0.22);
+      border-radius: 1.3rem;
+      padding: 1rem;
+    }
+    .card-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 0.45rem; color: #fff; }
+    .card-desc { font-size: 0.82rem; color: #cbd5e1; margin-bottom: 0.85rem; line-height: 1.45; }
+    .button-group { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+    .btn {
+      flex: 1;
+      padding: 0.72rem 0.6rem;
+      border: none;
+      border-radius: 2rem;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #fff;
+    }
+    .btn-claim { background: linear-gradient(95deg, #ff5e2e, #ff3c00); }
+    .btn-bonus { background: linear-gradient(95deg, #1e2a47, #101827); border: 1px solid #3e5a8f; }
+    .btn.unlocked { background: linear-gradient(95deg, #1f9a4e, #0d6e36); }
+    .unlock-counter {
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+    }
+    .carousel-dots { display: flex; justify-content: center; gap: 8px; margin-top: 0.9rem; }
+    .dot { width: 22px; height: 5px; background: #3d445b; border-radius: 999px; cursor: pointer; }
+    .dot.active { width: 38px; background: #ff6a3d; }
+    .professional-footer {
+      background: rgba(8, 12, 22, 0.75);
+      border-radius: 1.4rem;
+      padding: 0.9rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid rgba(255, 106, 61, 0.3);
+      font-size: 0.78rem;
+    }
+    .footer-btn {
+      background: rgba(255, 106, 61, 0.14);
+      border: 1px solid #ff6a3d66;
+      color: #ffd7be;
+      padding: 0.38rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      margin-left: 0.5rem;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-content {
+      background: #12192d;
+      border: 1px solid #ffaa55cc;
+      border-radius: 1.4rem;
+      padding: 1.4rem;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+    }
+    .close-modal {
+      margin-top: 1rem;
+      background: #ff6a3d;
+      color: #fff;
+      border: none;
+      padding: 0.55rem 1.3rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .redirect-note {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.9rem;
+      border-radius: 1rem;
+      background: rgba(255, 106, 61, 0.1);
+      border: 1px dashed rgba(255, 106, 61, 0.45);
+      font-size: 0.78rem;
+      color: #ffd7be;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="main-content">
+    <div class="auto-status-bar">
+      <div id="autoStatusText">অটো অ্যাড ও রিডাইরেক্ট চালু আছে...</div>
+      <div style="font-weight:700; color:#ffd7be;">কাউন্টডাউন: <span id="countdownNum">5</span>s</div>
+    </div>
+
+    <div class="slider-section">
+      <div class="section-title"><i class="fas fa-bolt"></i> লাইভ বোনাস স্লাইডার</div>
+      <div class="carousel-container">
+        <div class="carousel-track" id="carouselTrack"></div>
+      </div>
+      <div class="carousel-dots" id="carouselDots"></div>
+    </div>
+
+    <div class="thumbnails-grid">
+      <div class="grid-title"><i class="fas fa-coins"></i> ক্লেইম ও টাস্ক কার্ড</div>
+      <div class="grid-container" id="cardGrid"></div>
+      <div id="redirectStatus" class="redirect-note" role="status">অটো-রিডাইরেক্ট সক্রিয়: গন্তব্য টেলিগ্রাম বট।</div>
+    </div>
+
+    <footer class="professional-footer">
+      <div>ব্যালেন্স: <strong id="balanceText">0</strong> পয়েন্ট</div>
+      <div>
+        <button class="footer-btn" id="toggleAutoBtn" type="button">অটো পজ</button>
+        <button class="footer-btn" id="loopBtn" type="button">লুপ: অফ</button>
+        <button class="footer-btn" id="privacyBtn" type="button">প্রাইভেসি</button>
+        <button class="footer-btn" id="aboutBtn" type="button">সম্পর্কে</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="infoModal" class="modal">
+    <div class="modal-content">
+      <h3 id="modalTitle">তথ্য</h3>
+      <p id="modalBody" style="margin-top:0.6rem; font-size:0.88rem; line-height:1.5;"></p>
+      <button class="close-modal" type="button">বন্ধ করুন</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.expand(); tg.ready(); }
+
+    const ADSGRAM_BLOCK_ID = "int-66926";
+    const REQUIRED_ADS = 2;
+    const BOT_DESTINATION = "https://t.me/fksbskus_bot/lucygame";
+
+    const REDIRECT_CONFIG = {
+      autoRedirectOnLoad: true,
+      autoRedirectDelayMs: 5000,   // ৫ সেকেন্ড পরপর অটো অ্যাড + রিডাইরেক্ট
+      autoAdLoopEnabled: true,
+      adIntervalMs: 5000,
+      redirectAfterUnlock: true,
+      redirectAfterClaim: true,
+      targetUrl: BOT_DESTINATION
+    };
+
+    const items = [
+      { id: 1, title: "ডেইলি স্টার্টার প্যাক", desc: "২টি পূর্ণ বিজ্ঞাপন দেখে প্যাক আনলক করুন।", reward: 10 },
+      { id: 2, title: "কুইক রিওয়ার্ড টাস্ক", desc: "সেশন শেষ হলে বোনাস পয়েন্ট যুক্ত হবে।", reward: 15 },
+      { id: 3, title: "স্পেশাল চেক-ইন", desc: "নিয়মিত অংশগ্রহণে অতিরিক্ত পয়েন্ট।", reward: 20 }
+    ];
+
+    let balance = 0;
+    let adController = null;
+    let autoRunning = true;
+    let adInProgress = false;
+    let countdown = Math.ceil(REDIRECT_CONFIG.adIntervalMs / 1000);
+    const stateMap = new Map();
+
+    const statusEl = document.getElementById("autoStatusText");
+    const countdownEl = document.getElementById("countdownNum");
+    const redirectStatusEl = document.getElementById("redirectStatus");
+    const toggleAutoBtn = document.getElementById("toggleAutoBtn");
+
+    function getState(id, type) {
+      const key = `${id}_${type}`;
+      if (!stateMap.has(key)) stateMap.set(key, { current: 0, unlocked: false });
+      return stateMap.get(key);
+    }
+
+    function notify(msg) {
+      if (tg?.showAlert) tg.showAlert(msg);
+      else console.log(msg);
+    }
+
+    function setRedirectStatus(msg) {
+      redirectStatusEl.textContent = msg;
+    }
+
+    function redirectToBot(url = REDIRECT_CONFIG.targetUrl) {
+      setRedirectStatus(`টেলিগ্রাম বটে রিডাইরেক্ট হচ্ছে: ${url}`);
+      if (url.includes("t.me/") && tg?.openTelegramLink) {
+        tg.openTelegramLink(url);
+        return;
+      }
+      window.location.href = url;
+    }
+
+    function updateBalance(pts) {
+      balance += pts;
+      document.getElementById("balanceText").textContent = String(balance);
+    }
+
+    function ensureAdController() {
+      if (!adController && window.Adsgram) {
+        adController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID, debug: false });
+      }
+      return adController;
+    }
+
+    async function runAutoAdAndRedirect() {
+      if (!autoRunning || adInProgress) return;
+      adInProgress = true;
+      statusEl.textContent = "অটো অ্যাড লোড হচ্ছে...";
+
+      const ctrl = ensureAdController();
+      if (ctrl) {
+        try {
+          await ctrl.show();
+          statusEl.textContent = "অ্যাড সম্পন্ন — বটে নিয়ে যাওয়া হচ্ছে...";
+        } catch (err) {
+          statusEl.textContent = "অ্যাড স্কিপ/এরর — সরাসরি বটে রিডাইরেক্ট হচ্ছে...";
+        }
+      } else {
+        statusEl.textContent = "SDK অনুপস্থিত — সরাসরি বটে রিডাইরেক্ট হচ্ছে...";
+      }
+
+      redirectToBot(REDIRECT_CONFIG.targetUrl);
+      adInProgress = false;
+      countdown = Math.ceil(REDIRECT_CONFIG.adIntervalMs / 1000);
+      countdownEl.textContent = String(countdown);
+    }
+
+    let timerHandle = null;
+    function startAutoLoop() {
+      if (timerHandle) clearInterval(timerHandle);
+      countdown = Math.ceil(REDIRECT_CONFIG.adIntervalMs / 1000);
+      countdownEl.textContent = String(countdown);
+
+      timerHandle = setInterval(() => {
+        if (!autoRunning || adInProgress) return;
+        countdown -= 1;
+        if (countdown <= 0) {
+          countdownEl.textContent = "0";
+          runAutoAdAndRedirect();
+        } else {
+          countdownEl.textContent = String(countdown);
+        }
+      }, 1000);
+    }
+
+    toggleAutoBtn.addEventListener("click", () => {
+      autoRunning = !autoRunning;
+      toggleAutoBtn.textContent = autoRunning ? "অটো পজ" : "অটো চালু";
+      statusEl.textContent = autoRunning
+        ? "অটো অ্যাড ও রিডাইরেক্ট চালু আছে..."
+        : "অটো লুপ সাময়িকভাবে পজ করা হয়েছে।";
+    });
+
+    function renderCard(item, isSlide) {
+      const st = getState(item.id, "claim");
+      const wrap = document.createElement("div");
+      wrap.className = isSlide ? "carousel-slide" : "";
+      wrap.innerHTML = `
+        <div class="card-box">
+          <div class="card-title">${item.title}</div>
+          <div class="card-desc">${item.desc} (+${item.reward} পয়েন্ট)</div>
+          <div class="button-group">
+            <button type="button" class="btn btn-claim ${st.unlocked ? "unlocked" : ""}" data-id="${item.id}" data-reward="${item.reward}">
+              <i class="fas fa-gift"></i> ক্লেইম করুন
+              <span class="unlock-counter">${st.current}/${REQUIRED_ADS}</span>
+            </button>
+            <button type="button" class="btn btn-bonus" data-bot="1">
+              <i class="fab fa-telegram-plane"></i> বট খুলুন
+            </button>
+          </div>
+        </div>
+      `;
+      return wrap;
+    }
+
+    function buildUI() {
+      const track = document.getElementById("carouselTrack");
+      const grid = document.getElementById("cardGrid");
+      track.innerHTML = "";
+      grid.innerHTML = "";
+      items.forEach((item) => {
+        track.appendChild(renderCard(item, true));
+        grid.appendChild(renderCard(item, false));
+      });
+
+      document.querySelectorAll(".btn-claim").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = Number(btn.dataset.id);
+          const reward = Number(btn.dataset.reward);
+          const st = getState(id, "claim");
+
+          if (st.unlocked) {
+            updateBalance(reward);
+            notify(`✅ +${reward} পয়েন্ট যোগ হয়েছে!`);
+            if (REDIRECT_CONFIG.redirectAfterClaim) redirectToBot(REDIRECT_CONFIG.targetUrl);
+            return;
+          }
+
+          const ctrl = ensureAdController();
+          if (!ctrl) {
+            redirectToBot(REDIRECT_CONFIG.targetUrl);
+            return;
+          }
+
+          try {
+            const res = await ctrl.show();
+            if (res && res.done === true) {
+              st.current += 1;
+              if (st.current >= REQUIRED_ADS) {
+                st.unlocked = true;
+                btn.classList.add("unlocked");
+                updateBalance(reward);
+                if (REDIRECT_CONFIG.redirectAfterUnlock) redirectToBot(REDIRECT_CONFIG.targetUrl);
+              }
+              btn.querySelector(".unlock-counter").textContent = `${st.current}/${REQUIRED_ADS}`;
+            }
+          } catch (e) {
+            redirectToBot(REDIRECT_CONFIG.targetUrl);
+          }
+        });
+      });
+
+      document.querySelectorAll(".btn-bonus").forEach((btn) => {
+        btn.addEventListener("click", () => redirectToBot(BOT_DESTINATION));
+      });
+    }
+
+    let currentSlide = 0;
+    function buildSlider() {
+      const dots = document.getElementById("carouselDots");
+      dots.innerHTML = "";
+      items.forEach((_, i) => {
+        const d = document.createElement("div");
+        d.className = "dot" + (i === 0 ? " active" : "");
+        d.addEventListener("click", () => {
+          currentSlide = i;
+          document.getElementById("carouselTrack").style.transform = `translateX(-${i * 100}%)`;
+          document.querySelectorAll(".dot").forEach((el, idx) => el.classList.toggle("active", idx === i));
+        });
+        dots.appendChild(d);
+      });
+      setInterval(() => {
+        currentSlide = (currentSlide + 1) % items.length;
+        document.getElementById("carouselTrack").style.transform = `translateX(-${currentSlide * 100}%)`;
+        document.querySelectorAll(".dot").forEach((el, idx) => el.classList.toggle("active", idx === currentSlide));
+      }, 4500);
+    }
+
+    const modal = document.getElementById("infoModal");
+    document.getElementById("privacyBtn").addEventListener("click", () => {
+      document.getElementById("modalTitle").textContent = "গোপনীয়তা নীতি";
+      document.getElementById("modalBody").textContent = "শুধুমাত্র সেশন-ভিত্তিক কাউন্টার ব্যবহৃত হয়।";
+      modal.style.display = "flex";
+    });
+    document.getElementById("aboutBtn").addEventListener("click", () => {
+      document.getElementById("modalTitle").textContent = "সম্পর্কে";
+      document.getElementById("modalBody").textContent = "অটো অ্যাড এবং টেলিগ্রাম বট রিডাইরেক্ট টেস্ট পেজ।";
+      modal.style.display = "flex";
+    });
+    document.querySelector(".close-modal").addEventListener("click", () => (modal.style.display = "none"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.style.display = "none"; });
+
+    buildUI();
+    buildSlider();
+
+    if (REDIRECT_CONFIG.autoAdLoopEnabled || REDIRECT_CONFIG.autoRedirectOnLoad) {
+      startAutoLoop();
+    }
+  </script>
+</body>
+</html>
