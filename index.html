@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Color Match - Mini Game</title>
+  <!-- AdsGram SDK Script -->
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 18px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .app-wrapper {
+      width: 100%;
+      max-width: 440px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .header h1 {
+      font-size: 22px;
+      margin: 0 0 6px;
+      color: #38bdf8;
+      letter-spacing: 0.5px;
+    }
+    .header p {
+      font-size: 13px;
+      color: #94a3b8;
+      margin: 0;
+      line-height: 1.5;
+    }
+    .scoreboard {
+      display: flex;
+      justify-content: space-between;
+      background: #0f172a;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #facc15;
+    }
+    .game-panel {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .target-display {
+      margin: 10px 0 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 1px dashed #475569;
+    }
+    .target-word {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+    .message {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+      min-height: 20px;
+    }
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .color-btn {
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+    .color-btn:active {
+      transform: scale(0.96);
+    }
+    .bonus-panel {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .bonus-panel h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      color: #34d399;
+    }
+    .bonus-panel p {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+    .btn-ad {
+      width: 100%;
+      padding: 12px;
+      background: #10b981;
+      color: #022c22;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-ad:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .info-panel {
+      font-size: 12px;
+      color: #94a3b8;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+      line-height: 1.5;
+    }
+    .status-bar {
+      margin-top: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      border-radius: 8px;
+      background: #334155;
+      color: #e2e8f0;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <div class="header">
+      <h1>🎨 Quick Color Match</h1>
+      <p>উপরে যে রঙের নাম লেখা আছে, নিচ থেকে সঠিক রঙের বাটনে ক্লিক করে পয়েন্ট জিতুন। গেমটি বিজ্ঞাপন ছাড়াই খেলা যাবে।</p>
+    </div>
+
+    <!-- Score & Streak -->
+    <div class="scoreboard">
+      <div class="stat-box">
+        <div class="stat-label">মোট পয়েন্ট</div>
+        <div class="stat-value" id="points">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">টানা সঠিক (Streak)</div>
+        <div class="stat-value" id="streak" style="color: #38bdf8;">0</div>
+      </div>
+    </div>
+
+    <!-- Core Game Section (Works Without Ads) -->
+    <div class="game-panel">
+      <div class="stat-label">এই রংটি খুঁজে বের করুন:</div>
+      <div class="target-display">
+        <div class="target-word" id="targetColorName">লাল</div>
+      </div>
+      <div class="message" id="gameMessage">সঠিক রঙের বাটনে ট্যাপ করুন।</div>
+      <div class="color-grid" id="colorGrid">
+        <!-- Buttons will be generated by JavaScript -->
+      </div>
+    </div>
+
+    <!-- Optional Rewarded Ad Section -->
+    <div class="bonus-panel">
+      <h3>🎁 বাড়তি বোনাস (+15 পয়েন্ট)</h3>
+      <p>নিচের বাটনে ক্লিক করে একটি শর্ট ভিডিও বিজ্ঞাপন দেখলে আপনার অ্যাকাউন্টে +15 বোনাস পয়েন্ট যোগ হবে।</p>
+      <button id="watchAdBtn" class="btn-ad" type="button">বিজ্ঞাপন দেখে +15 পয়েন্ট নিন</button>
+    </div>
+
+    <!-- Transparent Rules / Payout Info -->
+    <div class="info-panel">
+      <strong>খেলার নিয়ম ও রিওয়ার্ড তথ্য:</strong><br />
+      • প্রতিটি সঠিক রং মেলানোর জন্য +5 পয়েন্ট।<br />
+      • ঐচ্ছিক বোনাস বিজ্ঞাপন সম্পূর্ণ দেখলে +15 পয়েন্ট।<br />
+      • লিডারবোর্ড বা কমিউনিটি চ্যানেলের লিংক এখানে যুক্ত করতে পারেন।
+    </div>
+
+    <div id="statusBar" class="status-bar">অবস্থা: খেলার জন্য প্রস্তুত</div>
+  </div>
+
+  <script>
+    // আপনার অনুমোদিত AdsGram Block ID এখানে বসান (যেমন: "int-66107")
+    const BLOCK_ID = "YOUR_NEW_APPROVED_BLOCK_ID";
+    const DEBUG_MODE = true; // লাইভ করার সময় false করে দেবেন
+
+    const colors = [
+      { id: "red", name: "লাল", hex: "#ef4444" },
+      { id: "blue", name: "নীল", hex: "#3b82f6" },
+      { id: "green", name: "সবুজ", hex: "#22c55e" },
+      { id: "purple", name: "বেগুনি", hex: "#a855f7" }
+    ];
+
+    let points = 0;
+    let streak = 0;
+    let currentTarget = null;
+
+    const pointsEl = document.getElementById("points");
+    const streakEl = document.getElementById("streak");
+    const targetNameEl = document.getElementById("targetColorName");
+    const gameMessageEl = document.getElementById("gameMessage");
+    const colorGridEl = document.getElementById("colorGrid");
+    const watchAdBtn = document.getElementById("watchAdBtn");
+    const statusBarEl = document.getElementById("statusBar");
+
+    function updateStatus(text) {
+      statusBarEl.textContent = "অবস্থা: " + text;
+    }
+
+    function addPoints(val) {
+      points += val;
+      pointsEl.textContent = String(points);
+    }
+
+    function startNewRound() {
+      // Pick target color
+      currentTarget = colors[Math.floor(Math.random() * colors.length)];
+      targetNameEl.textContent = currentTarget.name;
+
+      // Trick: show text in a random color to make it fun
+      const randomTextColor = colors[Math.floor(Math.random() * colors.length)].hex;
+      targetNameEl.style.color = randomTextColor;
+
+      // Shuffle buttons
+      const shuffled = [...colors].sort(() => Math.random() - 0.5);
+      colorGridEl.innerHTML = "";
+
+      shuffled.forEach((col) => {
+        const btn = document.createElement("button");
+        btn.className = "color-btn";
+        btn.style.backgroundColor = col.hex;
+        btn.textContent = col.name;
+        btn.type = "button";
+        btn.addEventListener("click", () => checkAnswer(col.id));
+        colorGridEl.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selectedId) {
+      if (selectedId === currentTarget.id) {
+        streak += 1;
+        addPoints(5);
+        streakEl.textContent = String(streak);
+        gameMessageEl.textContent = `চমৎকার! সঠিক ছিল "${currentTarget.name}" (+5 পয়েন্ট)।`;
+        updateStatus("সঠিক উত্তর! নতুন রাউন্ড শুরু হয়েছে।");
+      } else {
+        streak = 0;
+        streakEl.textContent = "0";
+        gameMessageEl.textContent = `ভুল হয়েছে! সঠিক রং ছিল "${currentTarget.name}"। আবার চেষ্টা করুন।`;
+        updateStatus("ভুল উত্তর—বিজ্ঞাপন ছাড়াই আবার খেলুন।");
+      }
+      startNewRound();
+    }
+
+    // Initialize AdsGram SDK
+    const adController =
+      window.Adsgram && BLOCK_ID !== "YOUR_NEW_APPROVED_BLOCK_ID"
+        ? window.Adsgram.init({
+            blockId: BLOCK_ID,
+            debug: DEBUG_MODE
+          })
+        : null;
+
+    // Rewarded Ad Button Handler
+    watchAdBtn.addEventListener("click", async () => {
+      if (!adController) {
+        updateStatus("নতুন Block ID বসানো হয়নি বা SDK লোড হয়নি।");
+        return;
+      }
+
+      watchAdBtn.disabled = true;
+      updateStatus("বিজ্ঞাপন লোড হচ্ছে...");
+
+      try {
+        await adController.show();
+        addPoints(15);
+        updateStatus("অভিনন্দন! বিজ্ঞাপন শেষ হয়েছে, +15 পয়েন্ট যোগ হলো।");
+      } catch (err) {
+        console.warn("Ad closed or failed:", err);
+        updateStatus("বিজ্ঞাপনটি সম্পূর্ণ দেখা হয়নি বা পাওয়া যায়নি।");
+      } finally {
+        watchAdBtn.disabled = false;
+      }
+    });
+
+    // Start first round
+    startNewRound();
+  </script>
+</body>
+</html>
